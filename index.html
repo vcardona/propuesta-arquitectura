@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma Turística Itaguí — Arquitectura & Presupuesto</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0f14;
+    --bg-card: #141820;
+    --bg-card-alt: #1a1f2b;
+    --accent: #22c55e;
+    --accent-dim: #16a34a;
+    --accent-glow: rgba(34,197,94,0.12);
+    --text: #e8eaed;
+    --text-dim: #8b8f98;
+    --text-muted: #5a5e68;
+    --border: rgba(255,255,255,0.06);
+    --gold: #f59e0b;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --red: #ef4444;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Grain overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px 6px 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 28px;
+    animation: fadeInUp 0.6s ease both;
+  }
+
+  .hero-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease infinite;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.6s ease 0.1s both;
+  }
+
+  .hero h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 620px;
+    animation: fadeInUp 0.6s ease 0.2s both;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 36px;
+    animation: fadeInUp 0.6s ease 0.3s both;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hero-meta-item .label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .hero-meta-item .value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ── SECTION ── */
+  section {
+    margin-bottom: 60px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .section-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .card:hover {
+    border-color: rgba(34,197,94,0.2);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+  }
+
+  .card-icon.green { background: rgba(34,197,94,0.12); }
+  .card-icon.blue { background: rgba(59,130,246,0.12); }
+  .card-icon.purple { background: rgba(168,85,247,0.12); }
+  .card-icon.gold { background: rgba(245,158,11,0.12); }
+  .card-icon.red { background: rgba(239,68,68,0.12); }
+
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .card .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: var(--bg-card-alt);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .tag.accent {
+    background: var(--accent-glow);
+    color: var(--accent);
+    border-color: rgba(34,197,94,0.15);
+  }
+
+  /* ── COST TABLE ── */
+  .cost-table-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .cost-table thead {
+    background: var(--bg-card-alt);
+  }
+
+  .cost-table th {
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .cost-table td {
+    padding: 16px 20px;
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .cost-table td:first-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .cost-table td:last-child {
+    font-weight: 600;
+    color: var(--accent);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .cost-table th:last-child {
+    text-align: right;
+  }
+
+  .cost-table .total-row td {
+    background: rgba(34,197,94,0.06);
+    border-top: 2px solid rgba(34,197,94,0.2);
+    font-weight: 700;
+  }
+
+  .cost-table .total-row td:first-child {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+  }
+
+  .cost-table .total-row td:last-child {
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+
+  .cost-table .subtotal-row td {
+    background: var(--bg-card-alt);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .cost-table .subtotal-row td:last-child {
+    color: var(--gold);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent-dim), var(--border));
+    border-radius: 2px;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+
+  .timeline-item.active::before {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  .timeline-item h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .timeline-item .week {
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .timeline-item p {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .flow-node {
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .flow-node .icon { font-size: 1.4rem; margin-bottom: 6px; }
+  .flow-node .name { font-size: 0.8rem; font-weight: 600; }
+  .flow-node .desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+  }
+
+  .stat-card .number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .stat-card .unit {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(59,130,246,0.05));
+    border: 1px solid rgba(34,197,94,0.15);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-top: 20px;
+  }
+
+  .highlight-box h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    color: var(--accent);
+  }
+
+  .highlight-box p {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  footer .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .fade-section {
+    animation: fadeInUp 0.5s ease both;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero { padding: 48px 0 40px; }
+    .hero-meta { flex-wrap: wrap; gap: 20px; }
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .cost-table th, .cost-table td { padding: 12px 14px; font-size: 0.82rem; }
+    .card { padding: 22px; }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 48px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Propuesta Técnica 2025
+    </div>
+    <h1>Plataforma Turística<br>para <em>Itaguí</em></h1>
+    <p class="hero-sub">
+      Portal cautivo Wi-Fi que conecta visitantes con restaurantes, museos y lugares de interés del municipio. Arquitectura técnica, presupuesto y cronograma de desarrollo.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="label">Municipio</span>
+        <span class="value">Itaguí, Antioquia</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">Tipo</span>
+        <span class="value">Plataforma Web</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">Tiempo estimado</span>
+        <span class="value">8–10 semanas</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label">TRM Referencia</span>
+        <span class="value">$3.670 COP/USD</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="divider"></div>
+
+  <!-- 1. RESUMEN EJECUTIVO -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Resumen Ejecutivo</h2>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="number">$28.5M</div>
+        <div class="unit">COP — Desarrollo total</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">$735K</div>
+        <div class="unit">COP / mes — Infraestructura</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">8–10</div>
+        <div class="unit">Semanas de desarrollo</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">∞</div>
+        <div class="unit">Escalabilidad automática</div>
+      </div>
+    </div>
+
+    <p style="color: var(--text-dim); font-size: 0.92rem; line-height: 1.75;">
+      La plataforma funcionará como <strong style="color:var(--text);">portal cautivo</strong> en los puntos de Wi-Fi gratuito del municipio. Cuando un ciudadano o turista se conecte a la red Wi-Fi pública, será redirigido automáticamente a la plataforma turística antes de obtener acceso a internet. Desde ahí, podrá buscar restaurantes, museos, parques y sitios de interés, ver rutas en el mapa y obtener indicaciones paso a paso para caminar o conducir hasta el lugar deseado.
+    </p>
+  </section>
+
+  <!-- 2. FLUJO DEL USUARIO -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>Flujo del Usuario</h2>
+    </div>
+
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <div class="icon">📶</div>
+        <div class="name">Wi-Fi Parque</div>
+        <div class="desc">Conexión gratuita</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon">🌐</div>
+        <div class="name">Portal Cautivo</div>
+        <div class="desc">Redirección auto.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon">🔍</div>
+        <div class="name">Buscar Lugar</div>
+        <div class="desc">Restaurantes, museos...</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon">📍</div>
+        <div class="name">Ver en Mapa</div>
+        <div class="desc">Ubicación + detalles</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon">🗺️</div>
+        <div class="name">Ruta + Navegación</div>
+        <div class="desc">Caminando o en auto</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ARQUITECTURA TÉCNICA -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Arquitectura Técnica</h2>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon green">🖥️</div>
+        <h3>Frontend — Aplicación Web</h3>
+        <p>Interfaz responsiva que funciona en PC, Mac y dispositivos móviles. Diseño adaptativo con enfoque mobile-first para la mejor experiencia en smartphones.</p>
+        <div class="tech-tags">
+          <span class="tag accent">React.js</span>
+          <span class="tag">TypeScript</span>
+          <span class="tag">Tailwind CSS</span>
+          <span class="tag">PWA</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon blue">⚙️</div>
+        <h3>Backend — API REST</h3>
+        <p>Servidor para gestionar los datos de lugares turísticos, búsquedas, categorías y la administración del contenido por parte del municipio.</p>
+        <div class="tech-tags">
+          <span class="tag accent">Node.js</span>
+          <span class="tag">Express</span>
+          <span class="tag">REST API</span>
+          <span class="tag">JWT Auth</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon purple">🗄️</div>
+        <h3>Base de Datos</h3>
+        <p>Almacenamiento de lugares, categorías, horarios, valoraciones y datos de usuarios. Soporte para búsquedas geoespaciales optimizadas.</p>
+        <div class="tech-tags">
+          <span class="tag accent">PostgreSQL</span>
+          <span class="tag">PostGIS</span>
+          <span class="tag">Redis (caché)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon gold">🗺️</div>
+        <h3>Mapas y Navegación</h3>
+        <p>Mapas interactivos con marcadores, rutas caminando/auto, cálculo de distancias y tiempos estimados de llegada a cada punto de interés.</p>
+        <div class="tech-tags">
+          <span class="tag accent">Google Maps API</span>
+          <span class="tag">Directions API</span>
+          <span class="tag">Places API</span>
+          <span class="tag">Geocoding</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon red">☁️</div>
+        <h3>Hosting & Infraestructura</h3>
+        <p>Despliegue en la nube con escalabilidad automática. CDN global para carga rápida incluso en conexiones Wi-Fi congestionadas.</p>
+        <div class="tech-tags">
+          <span class="tag accent">Google Cloud</span>
+          <span class="tag">Cloud Run</span>
+          <span class="tag">Cloud SQL</span>
+          <span class="tag">Cloudflare CDN</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon green">🛡️</div>
+        <h3>Panel de Administración</h3>
+        <p>Dashboard para que el municipio gestione los lugares, fotos, horarios, categorías y estadísticas de uso sin necesidad de un desarrollador.</p>
+        <div class="tech-tags">
+          <span class="tag accent">CMS Admin</span>
+          <span class="tag">Dashboard</span>
+          <span class="tag">Analíticas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PRESUPUESTO DETALLADO -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Presupuesto Detallado</h2>
+    </div>
+
+    <div class="cost-table-wrapper">
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Detalle</th>
+            <th>Costo (COP)</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- DESARROLLO -->
+          <tr>
+            <td>Diseño UI/UX</td>
+            <td>Wireframes, prototipos, diseño visual responsivo</td>
+            <td>$4.000.000</td>
+          </tr>
+          <tr>
+            <td>Frontend Web (React)</td>
+            <td>Landing, buscador, fichas de lugares, mapa, rutas</td>
+            <td>$8.000.000</td>
+          </tr>
+          <tr>
+            <td>Backend + API</td>
+            <td>API REST, auth, CRUD de lugares, búsqueda geoespacial</td>
+            <td>$6.500.000</td>
+          </tr>
+          <tr>
+            <td>Panel de Administración</td>
+            <td>CMS para gestionar lugares, fotos, categorías</td>
+            <td>$4.500.000</td>
+          </tr>
+          <tr>
+            <td>Integración Google Maps</td>
+            <td>Mapas, rutas, direcciones, geocoding</td>
+            <td>$3.000.000</td>
+          </tr>
+          <tr>
+            <td>Pruebas & QA</td>
+            <td>Testing multiplataforma (PC, Mac, iOS, Android)</td>
+            <td>$1.500.000</td>
+          </tr>
+          <tr>
+            <td>Configuración portal cautivo</td>
+            <td>Integración con red Wi-Fi del municipio</td>
+            <td>$1.000.000</td>
+          </tr>
+
+          <tr class="subtotal-row">
+            <td colspan="2">Subtotal Desarrollo (pago único)</td>
+            <td>$28.500.000</td>
+          </tr>
+
+          <!-- INFRAESTRUCTURA MENSUAL -->
+          <tr>
+            <td>Google Cloud (Cloud Run + SQL)</td>
+            <td>Servidor + base de datos escalable</td>
+            <td>$295.000 / mes</td>
+          </tr>
+          <tr>
+            <td>Google Maps APIs</td>
+            <td>~5.000 cargas de mapa/mes + rutas + búsquedas</td>
+            <td>$185.000 / mes</td>
+          </tr>
+          <tr>
+            <td>Dominio + SSL</td>
+            <td>turismo-itagui.gov.co o similar</td>
+            <td>$55.000 / mes</td>
+          </tr>
+          <tr>
+            <td>CDN (Cloudflare)</td>
+            <td>Plan gratuito o Pro según necesidad</td>
+            <td>$0 – $145.000 / mes</td>
+          </tr>
+          <tr>
+            <td>Almacenamiento de imágenes</td>
+            <td>Cloud Storage para fotos de lugares</td>
+            <td>$55.000 / mes</td>
+          </tr>
+
+          <tr class="subtotal-row">
+            <td colspan="2">Subtotal Infraestructura mensual</td>
+            <td>$590.000 – $735.000 / mes</td>
+          </tr>
+
+          <!-- TOTALES -->
+          <tr class="total-row">
+            <td>Total Primer Año</td>
+            <td>Desarrollo + 12 meses de infraestructura</td>
+            <td>$35.580.000 – $37.320.000</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box">
+      <h4>💡 Nota sobre costos de Google Maps</h4>
+      <p>
+        Google Maps ofrece un crédito gratuito mensual de $200 USD (~$734.000 COP) que cubre aproximadamente 28.000 cargas de mapa. Para un municipio como Itaguí con uso moderado, es probable que el crédito gratuito cubra una porción significativa del consumo mensual. El costo estimado ya contempla un uso que supere ese crédito.
+      </p>
+    </div>
+  </section>
+
+  <!-- 5. CRONOGRAMA -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Cronograma de Desarrollo</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item active">
+        <div class="week">Semana 1–2</div>
+        <h4>Diseño & Arquitectura</h4>
+        <p>Diseño UI/UX completo, definición de la base de datos, configuración del entorno de desarrollo y hosting en la nube.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="week">Semana 3–4</div>
+        <h4>Backend & Base de Datos</h4>
+        <p>API REST funcional, modelo de datos con PostgreSQL + PostGIS, sistema de autenticación y CRUD de lugares turísticos.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="week">Semana 5–6</div>
+        <h4>Frontend & Integración de Mapas</h4>
+        <p>Interfaz web responsiva con buscador, fichas de lugares, mapa interactivo con Google Maps y cálculo de rutas.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="week">Semana 7–8</div>
+        <h4>Panel de Admin & Portal Cautivo</h4>
+        <p>Dashboard para el municipio, gestión de contenidos, integración con la red Wi-Fi y configuración del portal cautivo.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="week">Semana 9–10</div>
+        <h4>Pruebas, QA & Lanzamiento</h4>
+        <p>Testing en múltiples dispositivos (PC, Mac, iOS, Android), corrección de errores, optimización de rendimiento y despliegue en producción.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ESCALABILIDAD -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Escalabilidad y Crecimiento</h2>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon green">📊</div>
+        <h3>Escalado Automático</h3>
+        <p>Google Cloud Run escala automáticamente de 0 a miles de usuarios simultáneos. Solo se paga por lo que se usa. Si hay un evento masivo en Itaguí, la plataforma responde sin intervención manual.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon blue">🌍</div>
+        <h3>Multilenguaje (Fase 2)</h3>
+        <p>Soporte para inglés y otros idiomas para turistas internacionales. El CMS permitirá traducir contenido sin modificar código. Ideal para ferias y eventos con visitantes extranjeros.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon purple">📱</div>
+        <h3>PWA — App sin tienda</h3>
+        <p>Progressive Web App: los turistas pueden "instalar" la plataforma en su celular desde el navegador, sin pasar por Google Play o App Store. Funciona offline con datos en caché.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FUNCIONALIDADES INCLUIDAS -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Funcionalidades Incluidas</h2>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon green">🔍</div>
+        <h3>Buscador Inteligente</h3>
+        <p>Búsqueda por nombre, categoría (restaurantes, museos, parques, tiendas), cercanía y valoraciones. Filtros combinables para encontrar exactamente lo que el turista necesita.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon gold">⭐</div>
+        <h3>Fichas de Lugares</h3>
+        <p>Cada lugar tiene nombre, descripción, fotos, horario de atención, dirección, teléfono, rango de precios, categoría y valoración de usuarios.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon blue">🗺️</div>
+        <h3>Mapa Interactivo + Rutas</h3>
+        <p>Mapa con todos los puntos de interés marcados. Al seleccionar un lugar, se calcula la ruta óptima caminando o en vehículo con tiempo estimado de llegada.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon purple">📷</div>
+        <h3>Galería de Fotos</h3>
+        <p>Cada lugar puede tener múltiples fotografías. El municipio puede actualizar las fotos desde el panel de administración sin necesidad de un desarrollador.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon red">📊</div>
+        <h3>Analíticas de Uso</h3>
+        <p>Dashboard con estadísticas: lugares más buscados, horarios de mayor uso, dispositivos de los usuarios, y métricas de engagement para tomar decisiones.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon gold">📶</div>
+        <h3>Portal Cautivo Wi-Fi</h3>
+        <p>Integración con la infraestructura Wi-Fi del municipio. Al conectarse, el usuario ve automáticamente la plataforma turística antes de acceder a internet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. REQUERIMIENTOS -->
+  <section class="fade-section">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2>Requerimientos del Municipio</h2>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon green">📋</div>
+        <h3>Contenido Inicial</h3>
+        <p>Listado de lugares turísticos con: nombre, descripción, dirección, horarios, teléfonos y fotos. Mínimo 30–50 lugares para un lanzamiento sólido.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon blue">📶</div>
+        <h3>Acceso a Red Wi-Fi</h3>
+        <p>Acceso al equipo de red que gestiona el Wi-Fi público para configurar la redirección del portal cautivo. Coordinación con el proveedor de internet.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon purple">🌐</div>
+        <h3>Dominio Web</h3>
+        <p>Registro del dominio (ej: turismo.itagui.gov.co). Si el municipio ya cuenta con dominio .gov.co, se puede configurar un subdominio.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <footer>
+    <div class="brand">Plataforma Turística Itaguí</div>
+    <p>Propuesta técnica — Febrero 2026 · Todos los costos en pesos colombianos (COP) · TRM referencia: $3.670 COP/USD</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
